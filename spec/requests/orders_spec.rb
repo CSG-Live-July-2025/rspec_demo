@@ -23,4 +23,20 @@ RSpec.describe "Orders", type: :request do
       expect(data["item_name"]).to eq("iPhone")
     end
   end
+
+  describe "POST /orders - create" do
+    it "creates a new order with valid data" do
+      order_params = { item_name: "Laptop", cancelled: false }
+      post "/orders", params: order_params
+
+      expect(response).to have_http_status(:created)
+      data = JSON.parse(response.body)
+      expect(data["item_name"]).to eq("Laptop")
+    end
+
+    it "returns an error with invalid data" do
+      post "/orders", params: { item_name: "" }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
 end
